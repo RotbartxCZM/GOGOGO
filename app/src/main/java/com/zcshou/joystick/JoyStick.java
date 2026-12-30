@@ -644,7 +644,7 @@ public class JoyStick extends View {
     private void markBaiduMap(LatLng latLng) {
         mMarkMapLngLat = latLng;
 
-        MarkerOptions ooA = new MarkerOptions().position(latLng).icon(MainActivity.mMapIndicator);
+        MarkerOptions ooA = new MarkerOptions().position(latLng).icon(MainActivity.getMapIndicator());
         mBaiduMap.clear();
         mBaiduMap.addOverlay(ooA);
 

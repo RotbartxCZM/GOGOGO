@@ -115,7 +115,7 @@ public class MainActivity extends BaseActivity implements SensorEventListener {
     private NavigationView mNavigationView;
     /*============================== 主界面地图 相关 ==============================*/
     /************** 地图 *****************/
-    public final static BitmapDescriptor mMapIndicator = BitmapDescriptorFactory.fromResource(R.drawable.icon_gcoding);
+    private static BitmapDescriptor mMapIndicator = null;
     public static String mCurrentCity = null;
     private MapView mMapView;
     private static BaiduMap mBaiduMap = null;
@@ -205,21 +205,42 @@ public class MainActivity extends BaseActivity implements SensorEventListener {
         initSearchView();
     }
 
+    /**
+     * 地图标点图标在 SDK 初始化之后才创建，避免类加载早于 SDK 初始化。
+     */
+    public static BitmapDescriptor getMapIndicator() {
+        if (mMapIndicator == null) {
+            mMapIndicator = BitmapDescriptorFactory.fromResource(R.drawable.icon_gcoding);
+        }
+        return mMapIndicator;
+    }
 
     @Override
     protected void onPause() {
         XLog.i("MainActivity: onPause");
-        mMapView.onPause();
-        mSensorManager.unregisterListener(this);
+        if (mMapView != null) {
+            mMapView.onPause();
+        }
+        if (mSensorManager != null) {
+            mSensorManager.unregisterListener(this);
+        }
         super.onPause();
     }
 
     @Override
     protected void onResume() {
         XLog.i("MainActivity: onResume");
-        mMapView.onResume();
-        mSensorManager.registerListener(this, mSensorAccelerometer, SensorManager.SENSOR_DELAY_UI);
-        mSensorManager.registerListener(this, mSensorMagnetic, SensorManager.SENSOR_DELAY_UI);
+        if (mMapView != null) {
+            mMapView.onResume();
+        }
+        if (mSensorManager != null) {
+            if (mSensorAccelerometer != null) {
+                mSensorManager.registerListener(this, mSensorAccelerometer, SensorManager.SENSOR_DELAY_UI);
+            }
+            if (mSensorMagnetic != null) {
+                mSensorManager.registerListener(this, mSensorMagnetic, SensorManager.SENSOR_DELAY_UI);
+            }
+        }
         super.onResume();
     }
 
@@ -227,7 +248,9 @@ public class MainActivity extends BaseActivity implements SensorEventListener {
     protected void onStop() {
         XLog.i("MainActivity: onStop");
         //取消注册传感器监听
-        mSensorManager.unregisterListener(this);
+        if (mSensorManager != null) {
+            mSensorManager.unregisterListener(this);
+        }
         super.onStop();
     }
 
@@ -235,26 +258,42 @@ public class MainActivity extends BaseActivity implements SensorEventListener {
     protected void onDestroy() {
         XLog.i("MainActivity: onDestroy");
 
+        // 只解绑界面，不停止模拟服务：模拟定位应能在应用退出/切后台后继续运行
         if (isMockServStart) {
-            unbindService(mConnection); // 解绑服务，服务要记得解绑，不要造成内存泄漏
-            Intent serviceGoIntent = new Intent(MainActivity.this, ServiceGo.class);
-            stopService(serviceGoIntent);
+            try {
+                unbindService(mConnection);
+            } catch (Exception ignored) {
+            }
         }
 
-        mSensorManager.unregisterListener(this);
+        if (mSensorManager != null) {
+            mSensorManager.unregisterListener(this);
+        }
 
         // 退出时销毁定位
-        mLocClient.stop();
+        if (mLocClient != null) {
+            mLocClient.stop();
+        }
         // 关闭定位图层
-        mBaiduMap.setMyLocationEnabled(false);
-        mMapView.onDestroy();
+        if (mBaiduMap != null) {
+            mBaiduMap.setMyLocationEnabled(false);
+        }
+        if (mMapView != null) {
+            mMapView.onDestroy();
+        }
 
         //poi search destroy
-        mSuggestionSearch.destroy();
+        if (mSuggestionSearch != null) {
+            mSuggestionSearch.destroy();
+        }
 
         //close db
-        mLocationHistoryDB.close();
-        mSearchHistoryDB.close();
+        if (mLocationHistoryDB != null) {
+            mLocationHistoryDB.close();
+        }
+        if (mSearchHistoryDB != null) {
+            mSearchHistoryDB.close();
+        }
 
         super.onDestroy();
     }
@@ -443,6 +482,7 @@ public class MainActivity extends BaseActivity implements SensorEventListener {
             @Override
             public void onMapClick(LatLng point) {
                 mMarkLatLngMap = point;
+                mMarkName = null;
                 markMap();
 
                 //百度坐标系转wgs坐标系
@@ -454,6 +494,7 @@ public class MainActivity extends BaseActivity implements SensorEventListener {
             @Override
             public void onMapPoiClick(MapPoi poi) {
                 mMarkLatLngMap = poi.getPosition();
+                mMarkName = poi.getName();
                 markMap();
                 //百度坐标系转wgs坐标系
                 // transformCoordinate(String.valueOf(poi.getPosition().longitude), String.valueOf(poi.getPosition().latitude));
@@ -693,7 +734,8 @@ public class MainActivity extends BaseActivity implements SensorEventListener {
                             if (rbBD.isChecked()) {
                                 mMarkLatLngMap = new LatLng(dialog_lat_double, dialog_lng_double);
                             } else {
-                                double[] bdLonLat = MapUtils.wgs2bd09(dialog_lat_double, dialog_lng_double);
+                                // 输入是 (经度, 纬度)，wgs2bd09 的参数顺序也是 (lng, lat)
+                                double[] bdLonLat = MapUtils.wgs2bd09(dialog_lng_double, dialog_lat_double);
                                 mMarkLatLngMap = new LatLng(bdLonLat[1], bdLonLat[0]);
                             }
                             mMarkName = "手动输入的坐标";
@@ -717,7 +759,7 @@ public class MainActivity extends BaseActivity implements SensorEventListener {
     //标定选择的位置
     private void markMap() {
         if (mMarkLatLngMap != null) {
-            MarkerOptions ooA = new MarkerOptions().position(mMarkLatLngMap).icon(mMapIndicator);
+            MarkerOptions ooA = new MarkerOptions().position(mMarkLatLngMap).icon(getMapIndicator());
             mBaiduMap.clear();
             mBaiduMap.addOverlay(ooA);
         }
@@ -726,6 +768,7 @@ public class MainActivity extends BaseActivity implements SensorEventListener {
     private void resetMap() {
         mBaiduMap.clear();
         mMarkLatLngMap = null;
+        mMarkName = null;
 
         MyLocationData locData = new MyLocationData.Builder()
                 .latitude(mCurrentLat)
@@ -812,10 +855,10 @@ public class MainActivity extends BaseActivity implements SensorEventListener {
         boolean ret = true;
 
         try {
-            if (!bd09Longitude.isEmpty() && !bd09Latitude.isEmpty()) {
+            if (!bd09Longitude.isEmpty() && !bd09Latitude.isEmpty() && mBaiduMap != null) {
                 mMarkName = name;
                 mMarkLatLngMap = new LatLng(Double.parseDouble(bd09Latitude), Double.parseDouble(bd09Longitude));
-                MarkerOptions ooA = new MarkerOptions().position(mMarkLatLngMap).icon(mMapIndicator);
+                MarkerOptions ooA = new MarkerOptions().position(mMarkLatLngMap).icon(getMapIndicator());
                 mBaiduMap.clear();
                 mBaiduMap.addOverlay(ooA);
                 MapStatusUpdate mapstatusupdate = MapStatusUpdateFactory.newLatLng(mMarkLatLngMap);
@@ -857,11 +900,6 @@ public class MainActivity extends BaseActivity implements SensorEventListener {
     }
 
     private void doGoLocation(View v) {
-        if (!GoUtils.isNetworkAvailable(this)) {
-            GoUtils.DisplayToast(this, getResources().getString(R.string.app_error_network));
-            return;
-        }
-
         if (!GoUtils.isGpsOpened(this)) {
             GoUtils.showEnableGpsDialog(this);
             return;

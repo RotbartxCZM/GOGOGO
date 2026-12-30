@@ -87,6 +87,12 @@ public class ServiceGo extends Service {
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
+        // 系统在进程被杀后可能用 null intent 重启服务，这里直接放弃重启，避免 NPE
+        if (intent == null) {
+            stopSelf();
+            return START_NOT_STICKY;
+        }
+
         mCurLng = intent.getDoubleExtra(MainActivity.LNG_MSG_ID, DEFAULT_LNG);
         mCurLat = intent.getDoubleExtra(MainActivity.LAT_MSG_ID, DEFAULT_LAT);
         mCurAlt = intent.getDoubleExtra(MainActivity.ALT_MSG_ID, DEFAULT_ALT);
