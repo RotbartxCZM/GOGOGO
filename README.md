@@ -2,106 +2,76 @@
 <img src="./docs/images/LOGO.png" height="80"/>
 </p>
 
-<div align="center">
+# 影梭-改版
 
-[![GitHub stars](https://img.shields.io/github/stars/ZCShou/GoGoGo?logo=github)](https://github.com/ZCShou/GoGoGo/stargazers)
-[![GitHub forks](https://img.shields.io/github/forks/ZCShou/GoGoGo?logo=github)](https://github.com/ZCShou/GoGoGo/network)
-[![license](https://img.shields.io/github/license/ZCShou/GoGoGo)](https://github.com/ZCShou/GoGoGo/blob/master/LICENSE)
-[![GitHub Release](https://img.shields.io/github/v/release/ZCShou/GoGoGo?label=Release)](https://github.com/ZCShou/GoGoGo/releases)
-[![standard-readme compliant](https://img.shields.io/badge/readme%20style-standard-brightgreen.svg?style=flat-square)](https://github.com/RichardLitt/standard-readme)
-</div>
-<div align="center">
+> 基于开源项目 [ZCShou/GoGoGo](https://github.com/ZCShou/GoGoGo) 的 **1.12.3** 源码（tag `ReleaseV1.12.3`）修改而来，遵循 GPL-3.0。
+>
+> 本仓库：<https://github.com/RotbartxCZM/GOGOGO>
 
-[![Build Check](https://github.com/ZCShou/GoGoGo/actions/workflows/build-check.yml/badge.svg)](https://github.com/ZCShou/GoGoGo/actions/workflows/build-check.yml)
-[![CodeQL](https://github.com/ZCShou/GoGoGo/actions/workflows/codeql-analysis.yml/badge.svg)](https://github.com/ZCShou/GoGoGo/actions/workflows/codeql-analysis.yml)
-</div>
+影梭-改版保留了原版的地图选点、地点搜索、历史记录、悬浮摇杆、模拟定位等全部功能，改动主要围绕“不内置作者密钥、不依赖作者服务、可以本地自用”展开。
 
-<div align="center">
-影梭 - 用于 Android 8.0+ 的无需 ROOT 权限的虚拟定位 APP
-</div>
+## 基于哪个项目
 
-## 简介
-&emsp;&emsp;影梭是一个基于 Android 调试 API + 百度地图及定位 SDK 实现的安卓定位修改工具，并且同时实现了一个可以自由控制移动的摇杆。使用影梭，不需要 ROOT 权限就可以随意修改自己的当前位置以及模拟移动。
+- 原项目：[ZCShou/GoGoGo](https://github.com/ZCShou/GoGoGo)
+- 基线版本：**v1.12.3**（`versionCode 1123`、`versionName 1.12.3`，源码 tag `ReleaseV1.12.3`）
+- 原项目许可证：GPL-3.0-only，版权归原作者 ZCShou 所有
 
-1. 源码仓库：[Github](https://github.com/ZCShou/GoGoGo)（推荐）、[Gitee](https://gitee.com/itexp/gogogo)（镜像）
-2. 下载地址：[Github](https://github.com/ZCShou/GoGoGo/releases)（推荐）、[Gitee](https://gitee.com/itexp/gogogo/releases)（镜像）
+## 与原版的差异
 
-## 警告一
-&emsp;&emsp;**最近，有网友直接白嫖影梭后改名为标枪定位，然后添加广告（除了加广告，功能没有任何改变），但是，没有按照 GPLv3 协议的要求进行开源（我已经联系过该网友进了提醒，但并没有收到回复），在此提醒：**
-1. **开源 ≠ 白嫖，请遵循开源协议**
-2. **GPL 的法律效力在国内相关诉讼案例很多，请自行搜索，权衡利弊。影梭保留追究相关侵权人员法律责任的所有权利！**
-3. **开源不易，且行且珍惜**
+- **改包名**：`applicationId`、`namespace`、Java 包名由 `com.zcshou.gogogo` 改为 `com.rotbartxczm.gogogo`，可与原版同时安装。
+- **地图 AK 自填**：移除作者硬编码的百度地图 AK 与 safecode，不内置任何地图密钥。首次启动同意隐私政策后弹窗填写自己的百度地图 Android SDK AK；之后可在“设置 → 地图”修改（重启生效）。设置页会显示申请 AK 所需的当前包名与签名 SHA1，可复制。
+- **延迟初始化 SDK**：只有用户同意隐私政策且已填写 AK 后才初始化百度地图/定位 SDK。
+- **移除更新与作者入口**：去掉启动时的 GitHub 更新检查、更新弹窗与下载安装；去掉侧栏“检测更新 / 问题反馈 / 联系作者(Gitee)”；去掉无效的“离线注册”弹窗。
+- **历史记录纯本地**：保存历史时不再调用百度 Web 逆地理接口，只写入本地 SQLite。
+- **精简权限与依赖**：移除与功能无关的权限，移除 okhttp、markwon 依赖。
+- **修复问题**：修正 WGS84 手动输入经纬度的参数顺序；修复 ServiceGo 收到空 Intent 崩溃；为 MainActivity 生命周期增加空指针保护；退出界面后不再停止模拟服务（由前台服务继续运行）；启动模拟不再强制要求联网；摇杆相关地图图标延迟到 SDK 初始化后创建。
+- **构建配置**：签名与可选默认 AK 从本地 `local.properties` 读取；仓库不再包含作者 keystore 与密码；`compileSdk 34`、`buildToolsVersion 35.0.0`。
 
-## 警告二
-&emsp;&emsp;**最近，有很多人将影梭用在校园运动类 APP（包括但不限于闪动校园、TakeTwo、运动世界校园等）中作弊，开发者也收到了很多人提问为何影梭定位并不起作用或者寻求对影梭的改进，在此提醒：**
-1. **影梭不支持任何校园运动类 APP 的作弊行为**
-2. **影梭开发者也不赞同采用任何形式在校园运动中作弊**
+## 保留的功能
 
-## 背景
-&emsp;&emsp;之前在玩一款 VR 游戏：一起来捉妖。为了省事，就想有没有可以更改位置的 APP。经过一番摸索发现确实有不少可以修改位置的 APP。但是，绝大多数这种 APP 都是收费的，而且贼贵！
+- 地图选点、长按选点、POI 搜索
+- 手动输入经纬度（BD09 / GPS(WGS84)）
+- 模拟定位启动/停止，GPS / Network 测试 Provider
+- 悬浮摇杆（步行 / 跑步 / 骑行速度、换位置、地图、历史）
+- 历史记录（保存、搜索、删除、重命名、随机偏移）
+- 设置项（速度、海拔、随机偏移、历史有效期等）
 
-&emsp;&emsp;我比较感兴趣的是这样的技术是如何实现的，因此，决定研究研究自己写一个！现在游戏已经弃坑了，但是技术不能丢。因此，将研究结果开源出来方便大家一起学习！但是请注意（重要的事情说三遍！否则后果自负）：
+## 使用自己的百度地图 AK
 
-1. 该 APP 仅仅是为了学习 Android + 百度地图的实现方法，请勿用于游戏作弊！
-2. 该 APP 仅仅是为了学习 Android + 百度地图的实现方法，请勿用于游戏作弊！
-3. 该 APP 仅仅是为了学习 Android + 百度地图的实现方法，请勿用于游戏作弊！
+1. 到[百度地图开放平台](https://lbsyun.baidu.com/)创建 Android SDK 应用，绑定：
+   - 包名：`com.rotbartxczm.gogogo`
+   - 签名 SHA1：应用内“设置 → 申请 AK 所需的包名与签名 SHA1”可复制；调试包与发布包的 SHA1 不同。
+2. 首次启动，同意《用户协议》《隐私政策》后在弹窗中填写 AK，进入地图。
+3. 在手机“开发者选项 → 选择模拟位置信息应用”中选择影梭，然后在地图上选点并点击启动。
 
-## 功能
-1. 定位修改
-2. 摇杆控制移动
-3. 历史记录
-4. 位置搜索
-5. 直接输入坐标
+> 注意：百度地图瓦片、搜索、定位仍通过百度的在线服务完成，需要联网并使用你自己的 AK，并非完全离线。
 
-## 截图
-![joystick.jpg](./docs/images/joystick.jpg)
-![search_history.jpg](./docs/images/search_history.jpg)
-![map.jpg](./docs/images/map.jpg)
+## 构建与签名
 
-## 用法
-1. 下载 APK 直接安装
-2. 启动影梭，赋予相关权限
-3. 单击地图位置，然后点击启动按钮
+需要 JDK 17、Android SDK Platform 34、Build-Tools 35.0.0。
 
-## 文档
-&emsp;&emsp;由于本人并不是做移动开发的，很多功能代码写的都比较差。我也第一次写  Android APP，目前还处在学习中。。。此外，就一个简单的 APP，应该也不需要啥文档，开发过程中遇到的一些问题，我一般都会记录在个人博客中，具体参见：https://blog.csdn.net/zcshoucsdn/category_10559121.html
+在仓库根目录的 `local.properties` 中配置（该文件不入库）：
 
-&emsp;&emsp;如果有疑问可以直接搜索 ISSUE 或者 在上面直接提交问题。
+```properties
+sdk.dir=D\:\\Android\\Sdk
 
-## 参考
-&emsp;&emsp;由于本人也是个新手，纯属业余瞎搞，因此，在写影梭的过程中，参考了很多网友分享的技术文章、示例代码等。包括但不限于以下列出的几个：
-1. https://github.com/Hilaver/MockGPS
-2. https://github.com/bxxfighting/together-go
-3. https://github.com/P72B/Mocklation
+# 可选：默认 AK（留空也可以在应用内填写）
+BAIDU_API_KEY=
 
-&emsp;&emsp;还有些 CSDN 上的文章，目前不记得地址了，如果您发现其中有直接引用或借鉴您的地方，请与我联系，我会再第一时间进行处理，谢谢！
+# 发布签名（不配置时 release 产物不签名）
+RELEASE_STORE_FILE=D:/path/to/release.jks
+RELEASE_STORE_PASSWORD=
+RELEASE_KEY_ALIAS=
+RELEASE_KEY_PASSWORD=
+```
 
-## FAQ
-Q：为何不支持 Android 8.0 以下版本？
+```bash
+./gradlew :app:assembleDebug
+./gradlew :app:assembleRelease
+```
 
-A：因为手里没有机器无法进行适配。。。
+## 许可证与声明
 
-Q：为何定位不是很稳定，偶尔会飘回真实位置？
-
-A：这是是由于实现原理导致的，Android 调试 API 固有的问题。确切的说，应该是由于手机本身还开启了其他定位方式（例如，基站定位、wifi定位等）导致的
-
-Q：是否支持鸿蒙系统？
-
-A：经过测试，影梭可以在鸿蒙系统上正常运行。
-
-Q：为何在微信等腾讯系应用上定位不起作用？
-
-A：建议去问一下腾讯。
-
-Q：编译时 java 报错？
-
-A：Gradle 使用的 java 版本与 Android Studio 使用的不一致。Gradle 默认会在环境变量中搜索 JAVA_HOME 来确定 Java 位置。
-
-## 如何贡献
-1. FORK -> PR
-2. 加入影梭开发，共同完善
-
-## 许可证
-GPL-3.0-only © ZCShou
-
-[![FOSSA Status](https://app.fossa.com/api/projects/git%2Bgithub.com%2FZCShou%2FGoGoGo.svg?type=large&issueType=license)](https://app.fossa.com/projects/git%2Bgithub.com%2FZCShou%2FGoGoGo?ref=badge_large&issueType=license)
+- 原项目：<https://github.com/ZCShou/GoGoGo>，作者 ZCShou，许可证 GPL-3.0-only。
+- 本改版同样以 GPL-3.0 发布，保留 `LICENSE` 与原作者版权声明；分发修改版时请同时提供源代码。
+- 本软件仅供学习、测试、位置功能验证等合法用途。请勿用于违反法律法规或平台规则的场景，使用风险自负。

@@ -1,29 +1,27 @@
 <p align="center">
-<img src="./docs/LOGO.png" height="80"/>
+<img src="./docs/images/LOGO.png" height="80"/>
 </p>
 
-<div align="center">
+# Yingsuo-Mod
 
-[![GitHub stars](https://img.shields.io/github/stars/ZCShou/GoGoGo?logo=github)](https://github.com/ZCShou/GoGoGo/stargazers)
-[![GitHub forks](https://img.shields.io/github/forks/ZCShou/GoGoGo?logo=github)](https://github.com/ZCShou/GoGoGo/network)
-[![license](https://img.shields.io/github/license/ZCShou/GoGoGo)](https://github.com/ZCShou/GoGoGo/blob/master/LICENSE)
-[![GitHub Release](https://img.shields.io/github/v/release/ZCShou/GoGoGo?label=Release)](https://github.com/ZCShou/GoGoGo/releases)
-[![standard-readme compliant](https://img.shields.io/badge/readme%20style-standard-brightgreen.svg?style=flat-square)](https://github.com/RichardLitt/standard-readme)
-</div>
-<div align="center">
+Customized build of [ZCShou/GoGoGo](https://github.com/ZCShou/GoGoGo) **v1.12.3** (source tag `ReleaseV1.12.3`), licensed under GPL-3.0.
 
-[![Build Check](https://github.com/ZCShou/GoGoGo/actions/workflows/build-check.yml/badge.svg)](https://github.com/ZCShou/GoGoGo/actions/workflows/build-check.yml)
-[![CodeQL](https://github.com/ZCShou/GoGoGo/actions/workflows/codeql-analysis.yml/badge.svg)](https://github.com/ZCShou/GoGoGo/actions/workflows/codeql-analysis.yml)
-</div>
+Repository: <https://github.com/RotbartxCZM/GOGOGO>
 
-<div align="center">
-GoGoGo - A mock location app without root on android 8.0+.
-</div>
+## Changes from upstream
 
-##
+- Package renamed to `com.rotbartxczm.gogogo` (applicationId, namespace and Java package).
+- Removed the author's hardcoded Baidu Map API key / safecode and keystore. The app now asks for your own Baidu Map Android SDK AK at first launch and in Settings; the SDK is initialized only after privacy consent and a key is available.
+- Removed the in-app update check/download, author/contact links and the dead offline registration dialog.
+- History is stored locally only (no Baidu Web reverse-geocoding call).
+- Reduced unnecessary permissions and removed okhttp/markwon dependencies.
+- Fixed coordinate input order, lifecycle null-pointer guards, and empty-intent crash in the location service; the mock location service keeps running after the UI exits.
+- Build config: `compileSdk 34`, `buildToolsVersion 35.0.0`; signing and optional default AK come from the local `local.properties` (not committed).
 
-[Refrence Chinese, please](./README.md)
+All original map picking, search, history, floating joystick and mock-location features are retained.
+
+For setup, building and AK instructions, see the Chinese [README.md](./README.md).
 
 ## License
-GPL-3.0-only © ZCShou
 
+GPL-3.0-only. Original project © ZCShou.
