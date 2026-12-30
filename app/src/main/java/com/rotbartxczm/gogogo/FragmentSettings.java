@@ -1,4 +1,4 @@
-package com.zcshou.gogogo;
+package com.rotbartxczm.gogogo;
 
 import android.content.ClipData;
 import android.content.ClipboardManager;
@@ -11,8 +11,8 @@ import androidx.preference.ListPreference;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceFragmentCompat;
 
-import com.zcshou.utils.GoUtils;
-import com.zcshou.utils.MapSdk;
+import com.rotbartxczm.utils.GoUtils;
+import com.rotbartxczm.utils.MapSdk;
 
 import java.util.Objects;
 

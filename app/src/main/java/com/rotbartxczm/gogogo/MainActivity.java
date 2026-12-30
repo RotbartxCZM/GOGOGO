@@ -1,4 +1,4 @@
-package com.zcshou.gogogo;
+package com.rotbartxczm.gogogo;
 
 import android.content.ClipData;
 import android.content.ClipboardManager;
@@ -88,13 +88,13 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import com.zcshou.service.ServiceGo;
-import com.zcshou.database.DataBaseHistoryLocation;
-import com.zcshou.database.DataBaseHistorySearch;
-import com.zcshou.utils.ShareUtils;
-import com.zcshou.utils.GoUtils;
-import com.zcshou.utils.MapUtils;
-import com.zcshou.utils.MapSdk;
+import com.rotbartxczm.service.ServiceGo;
+import com.rotbartxczm.database.DataBaseHistoryLocation;
+import com.rotbartxczm.database.DataBaseHistorySearch;
+import com.rotbartxczm.utils.ShareUtils;
+import com.rotbartxczm.utils.GoUtils;
+import com.rotbartxczm.utils.MapUtils;
+import com.rotbartxczm.utils.MapSdk;
 
 import com.elvishew.xlog.XLog;
 

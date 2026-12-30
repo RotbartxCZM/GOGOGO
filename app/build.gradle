@@ -27,7 +27,7 @@ android {
     compileSdk 34
     buildToolsVersion = '35.0.0'
     defaultConfig {
-        applicationId "com.zcshou.gogogo"
+        applicationId "com.rotbartxczm.gogogo"
         minSdkVersion 27
         //noinspection ExpiredTargetSdkVersion
         targetSdkVersion 32
@@ -87,7 +87,7 @@ android {
         includeInApk false
         includeInBundle false
     }
-    namespace 'com.zcshou.gogogo'
+    namespace 'com.rotbartxczm.gogogo'
 //    lintOptions {
 //        checkReleaseBuilds false
 //        // Or, if you prefer, you can continue to check for errors in release builds,

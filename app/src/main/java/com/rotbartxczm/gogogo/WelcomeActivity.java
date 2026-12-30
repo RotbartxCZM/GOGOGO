@@ -1,4 +1,4 @@
-package com.zcshou.gogogo;
+package com.rotbartxczm.gogogo;
 
 import android.Manifest;
 import android.annotation.SuppressLint;
@@ -27,8 +27,8 @@ import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.preference.PreferenceManager;
 
-import com.zcshou.utils.GoUtils;
-import com.zcshou.utils.MapSdk;
+import com.rotbartxczm.utils.GoUtils;
+import com.rotbartxczm.utils.MapSdk;
 
 import java.util.ArrayList;
 

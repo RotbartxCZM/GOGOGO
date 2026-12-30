@@ -19,7 +19,7 @@
 ## 使用自己的百度地图 AK
 
 1. 在[百度地图开放平台](https://lbsyun.baidu.com/)创建 Android SDK 应用，绑定：
-   - 包名：`com.zcshou.gogogo`
+   - 包名：`com.rotbartxczm.gogogo`
    - 签名 SHA1：应用内“设置 → 申请 AK 所需的包名与签名 SHA1”可复制（调试包与发布包 SHA1 不同）；
 2. 启动应用，同意《用户协议》《隐私政策》后按提示填写 AK；
 3. 之后可在“设置 → 地图”中修改 AK，修改后需重启应用生效。

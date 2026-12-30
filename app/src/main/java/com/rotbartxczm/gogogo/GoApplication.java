@@ -1,4 +1,4 @@
-package com.zcshou.gogogo;
+package com.rotbartxczm.gogogo;
 
 import android.app.Application;
 
@@ -14,8 +14,8 @@ import com.elvishew.xlog.printer.file.naming.ChangelessFileNameGenerator;
 
 import java.io.File;
 
-import com.zcshou.utils.MapSdk;
-import com.zcshou.utils.UserConsent;
+import com.rotbartxczm.utils.MapSdk;
+import com.rotbartxczm.utils.UserConsent;
 
 public class GoApplication extends Application {
     public static final String APP_NAME = "GoGoGo";
