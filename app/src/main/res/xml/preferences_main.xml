@@ -69,14 +69,25 @@
     </PreferenceCategory>
 
     <PreferenceCategory
+        app:title="@string/setting_group_map"
+        app:iconSpaceReserved="false">
+
+        <EditTextPreference
+            app:key="setting_baidu_api_key"
+            app:title="@string/setting_baidu_api_key"
+            app:defaultValue=""
+            app:iconSpaceReserved="false"/>
+
+        <Preference
+            app:key="setting_baidu_key_info"
+            app:title="@string/setting_baidu_key_info_title"
+            app:iconSpaceReserved="false"/>
+    </PreferenceCategory>
+
+    <PreferenceCategory
         app:title="@string/setting_group_log"
         app:iconSpaceReserved="false">
 
-        <SwitchPreferenceCompat
-            app:key="setting_log_off"
-            app:title="@string/setting_log_off"
-            app:defaultValue="false"
-            app:iconSpaceReserved="false"/>
         <EditTextPreference
             app:key="setting_pos_history"
             app:title="@string/setting_pos_history"
@@ -92,27 +103,6 @@
         <Preference
             app:key="setting_version"
             app:title="@string/setting_version"
-            app:iconSpaceReserved="false"/>
-
-        <Preference
-            app:key="setting_author"
-            app:title="@string/setting_author"
-            app:defaultValue="@string/app_author"
-            app:summary="@string/app_author"
-            app:iconSpaceReserved="false"/>
-    </PreferenceCategory>
-
-    <PreferenceCategory
-        app:title="@string/setting_group_sys"
-        app:isPreferenceVisible="false"
-        app:iconSpaceReserved="false">
-
-        <Preference
-            app:key="setting_startup_num"
-            app:iconSpaceReserved="false"/>
-
-        <Preference
-            app:key="setting_reg_code"
             app:iconSpaceReserved="false"/>
     </PreferenceCategory>
 </PreferenceScreen>

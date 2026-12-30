@@ -10,6 +10,7 @@ import android.os.Bundle;
 import android.text.Spannable;
 import android.text.SpannableStringBuilder;
 import android.text.TextPaint;
+import android.text.TextUtils;
 import android.text.method.LinkMovementMethod;
 import android.text.method.MovementMethod;
 import android.text.style.ClickableSpan;
@@ -19,6 +20,7 @@ import android.view.View;
 import android.view.Window;
 import android.widget.Button;
 import android.widget.CheckBox;
+import android.widget.EditText;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -26,6 +28,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.preference.PreferenceManager;
 
 import com.zcshou.utils.GoUtils;
+import com.zcshou.utils.MapSdk;
 
 import java.util.ArrayList;
 
@@ -92,6 +95,8 @@ public class WelcomeActivity extends AppCompatActivity {
     }
 
     private void checkDefaultPermissions() {
+        ReqPermissions.clear();
+        isPermission = false;
         // 定位精确位置
         if (checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
             ReqPermissions.add(Manifest.permission.ACCESS_FINE_LOCATION);
@@ -99,19 +104,6 @@ public class WelcomeActivity extends AppCompatActivity {
 
         if (checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
             ReqPermissions.add(Manifest.permission.ACCESS_COARSE_LOCATION);
-        }
-
-        /*
-         * 读写权限和电话状态权限非必要权限(建议授予)只会申请一次，用户同意或者禁止，只会弹一次
-         */
-        // 读写权限
-        if (checkSelfPermission(Manifest.permission.READ_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED) {
-            ReqPermissions.add(Manifest.permission.READ_EXTERNAL_STORAGE);
-        }
-
-        // 读取电话状态权限
-        if (checkSelfPermission(Manifest.permission.READ_PHONE_STATE) != PackageManager.PERMISSION_GRANTED) {
-            ReqPermissions.add(Manifest.permission.READ_PHONE_STATE);
         }
 
         if (ReqPermissions.isEmpty()) {
@@ -137,6 +129,17 @@ public class WelcomeActivity extends AppCompatActivity {
             return;
         }
 
+        // 运行时填入自己的百度地图 AK 后才能初始化/进入地图
+        if (!MapSdk.hasApiKey(this)) {
+            showKeyDialog();
+            return;
+        }
+        if (!MapSdk.init(this)) {
+            GoUtils.DisplayToast(this, getResources().getString(R.string.welcome_key_init_error));
+            showKeyDialog();
+            return;
+        }
+
         if (isPermission) {
             Intent intent = new Intent(WelcomeActivity.this, MainActivity.class);
             startActivity(intent);
@@ -146,10 +149,47 @@ public class WelcomeActivity extends AppCompatActivity {
         }
     }
 
+    /**
+     * 首次启动时引导用户填写自己的百度地图 Android SDK AK。
+     */
+    private void showKeyDialog() {
+        final EditText input = new EditText(this);
+        input.setSingleLine(true);
+        input.setHint(R.string.welcome_key_hint);
+        String currentKey = MapSdk.getApiKey(this);
+        if (!TextUtils.isEmpty(currentKey)) {
+            input.setText(currentKey);
+        }
+
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.welcome_key_title)
+                .setMessage(getString(R.string.welcome_key_message) + "\n\n" + MapSdk.getKeyRegistrationInfo(this))
+                .setView(input)
+                .setCancelable(false)
+                .setPositiveButton(R.string.welcome_key_ok, (dialog, which) -> {
+                    String key = input.getText().toString().trim();
+                    if (TextUtils.isEmpty(key)) {
+                        GoUtils.DisplayToast(this, getString(R.string.welcome_key_error));
+                        return;
+                    }
+                    MapSdk.saveApiKey(this, key);
+                    if (!MapSdk.init(this)) {
+                        GoUtils.DisplayToast(this, getString(R.string.welcome_key_init_error));
+                        return;
+                    }
+                    startMainActivity();
+                })
+                .setNegativeButton(R.string.welcome_key_cancel, null)
+                .show();
+    }
+
     private void doAcceptation() {
         if (mAgreement && mPrivacy) {
             checkBox.setChecked(true);
             checkDefaultPermissions();
+            if (MapSdk.hasApiKey(this)) {
+                MapSdk.init(this);
+            }
         } else {
             checkBox.setChecked(false);
         }

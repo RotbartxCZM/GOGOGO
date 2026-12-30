@@ -69,15 +69,19 @@
     <string name="setting_random_offset">随机偏移</string>
     <string name="setting_random_offset_summary">仅在使用历史位置时生效</string>
     <string name="setting_random_offset_default">10.0</string>
-    <string name="setting_lat_max_offset">经度最大偏移距离(米)</string>
-    <string name="setting_lon_max_offset">纬度最大偏移距离(米)</string>
+    <string name="setting_lat_max_offset">纬度最大偏移距离(米)</string>
+    <string name="setting_lon_max_offset">经度最大偏移距离(米)</string>
     <string name="setting_group_log">记录</string>
-    <string name="setting_log_off">关闭日志</string>
     <string name="setting_pos_history">历史记录有效期(天)</string>
+    <string name="setting_group_map">地图</string>
+    <string name="setting_baidu_api_key">百度地图 API Key (AK)</string>
+    <string name="setting_baidu_api_key_empty">未设置，点击填写</string>
+    <string name="setting_baidu_api_key_set">已设置，点击修改</string>
+    <string name="setting_baidu_api_key_restart">已保存，重启应用后生效</string>
+    <string name="setting_baidu_key_info_title">申请 AK 所需的包名与签名 SHA1</string>
+    <string name="setting_baidu_key_info_copied">已复制到剪贴板</string>
     <string name="setting_group_about">关于</string>
     <string name="setting_version">版本号</string>
-    <string name="setting_author">开发者</string>
-    <string name="setting_group_sys">系统</string>
 
     <!-- 历史记录页面 -->
     <string name="history_expiration">7</string>
@@ -106,10 +110,6 @@
     <string name="nav_menu_history">历史记录</string>
     <string name="nav_menu_settings">设置</string>
     <string name="nav_menu_dev">开发人员选项</string>
-    <string name="nav_menu_more">更多</string>
-    <string name="nav_menu_upgrade">检测更新</string>
-    <string name="nav_menu_feedback">问题反馈</string>
-    <string name="nav_menu_contact">联系作者</string>
     <string name="nav_user_name">影梭</string>
     <string name="nav_user_limit_info">仅供学习使用，否则后果自负!</string>
 
@@ -128,10 +128,26 @@
     <!-- 百度地图 -->
     <string name="map_pic_sate">卫星图</string>
     <string name="map_pic_normal">普通图</string>
+
+    <!-- 欢迎页：本地 AK 设置 -->
+    <string name="welcome_key_title">设置百度地图 API Key</string>
+    <string name="welcome_key_message">应用不内置任何地图密钥。请填写你在百度地图开放平台申请的 Android SDK AK（需绑定本应用的包名与签名 SHA1）。</string>
+    <string name="welcome_key_hint">请输入百度地图 AK</string>
+    <string name="welcome_key_ok">保存并继续</string>
+    <string name="welcome_key_cancel">取消</string>
+    <string name="welcome_key_error">AK 不能为空</string>
+    <string name="welcome_key_init_error">地图 SDK 初始化失败，请检查 AK 是否正确</string>
+
+    <!-- 过渡期保留：旧代码在清理提交前仍引用这些资源 -->
     <string name="safecode">32:2F:E6:05:6C:2F:11:6D:CD:ED:AC:FF:23:02:5A:29:68:FD:45:D2;com.zcshou.gogogo</string>
     <string name="ak">fb7YwlKY3ntx8hBDGMGLqX2FhlPkDMvv</string>
-
-    <!-- 更新 -->
+    <string name="setting_log_off">关闭日志</string>
+    <string name="setting_author">开发者</string>
+    <string name="setting_group_sys">系统</string>
+    <string name="nav_menu_more">更多</string>
+    <string name="nav_menu_upgrade">检测更新</string>
+    <string name="nav_menu_feedback">问题反馈</string>
+    <string name="nav_menu_contact">联系作者</string>
     <string name="update_title">新版本可用</string>
     <string name="update_downloading">升级文件下载中。。。</string>
     <string name="update_last">恭喜，影梭已是最新版</string>
@@ -139,8 +155,6 @@
     <string name="update_ignore">忽略一次</string>
     <string name="update_time">更新时间：</string>
     <string name="update_commit">提交信息：</string>
-
-    <!-- 注册 -->
     <string name="register_title">离线注册</string>
     <string name="register_user_name">用户名</string>
     <string name="register_response">注册码</string>

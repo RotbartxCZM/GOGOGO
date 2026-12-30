@@ -1,5 +1,8 @@
 package com.zcshou.gogogo;
 
+import android.content.ClipData;
+import android.content.ClipboardManager;
+import android.content.Context;
 import android.os.Bundle;
 import android.text.InputType;
 
@@ -7,10 +10,9 @@ import androidx.preference.EditTextPreference;
 import androidx.preference.ListPreference;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceFragmentCompat;
-import androidx.preference.SwitchPreferenceCompat;
 
-import com.elvishew.xlog.XLog;
 import com.zcshou.utils.GoUtils;
+import com.zcshou.utils.MapSdk;
 
 import java.util.Objects;
 
@@ -29,6 +31,43 @@ public class FragmentSettings extends PreferenceFragmentCompat {
                 if (newValue.toString().trim().isEmpty()) {
                     GoUtils.DisplayToast(this.getContext(), getResources().getString(R.string.app_error_input_null));
                     return false;
+                }
+                return true;
+            });
+        }
+    }
+
+    private void setupApiKeyPreference() {
+        EditTextPreference pfKey = findPreference(MapSdk.PREF_BAIDU_API_KEY);
+        if (pfKey != null) {
+            pfKey.setSummaryProvider((Preference.SummaryProvider<EditTextPreference>) pref -> {
+                String key = pref.getText();
+                if (key == null || key.trim().isEmpty()) {
+                    return getResources().getString(R.string.setting_baidu_api_key_empty);
+                }
+                return getResources().getString(R.string.setting_baidu_api_key_set);
+            });
+            pfKey.setOnBindEditTextListener(editText -> {
+                editText.setSingleLine(true);
+                editText.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD);
+                editText.setSelection(editText.length());
+            });
+            pfKey.setOnPreferenceChangeListener((preference, newValue) -> {
+                GoUtils.DisplayToast(this.getContext(), getResources().getString(R.string.setting_baidu_api_key_restart));
+                return true;
+            });
+        }
+
+        Preference pfKeyInfo = findPreference("setting_baidu_key_info");
+        if (pfKeyInfo != null) {
+            final Context ctx = requireContext();
+            final String info = MapSdk.getKeyRegistrationInfo(ctx);
+            pfKeyInfo.setSummary(info);
+            pfKeyInfo.setOnPreferenceClickListener(preference -> {
+                ClipboardManager cm = (ClipboardManager) ctx.getSystemService(Context.CLIPBOARD_SERVICE);
+                if (cm != null) {
+                    cm.setPrimaryClip(ClipData.newPlainText("BaiduAKInfo", info));
+                    GoUtils.DisplayToast(ctx, getResources().getString(R.string.setting_baidu_key_info_copied));
                 }
                 return true;
             });
@@ -67,23 +106,8 @@ public class FragmentSettings extends PreferenceFragmentCompat {
         EditTextPreference pfAltitude = findPreference("setting_altitude");
         setupDecimalEditTextPreference(pfAltitude);
 
-        SwitchPreferenceCompat pLog = findPreference("setting_log_off");
-        if (pLog != null) {
-            pLog.setOnPreferenceChangeListener((preference, newValue) -> {
-                if(((SwitchPreferenceCompat) preference).isChecked() != (Boolean) newValue) {
-                    XLog.d(preference.getKey() + newValue);
-
-                    if (Boolean.parseBoolean(newValue.toString())) {
-                        XLog.d("on");
-                    } else {
-                        XLog.d("off");
-                    }
-                    return true;
-                } else {
-                    return false;
-                }
-            });
-        }
+        // 百度地图 AK 设置
+        setupApiKeyPreference();
 
         EditTextPreference pfPosHisValid = findPreference("setting_pos_history");
         setupDecimalEditTextPreference(pfPosHisValid);

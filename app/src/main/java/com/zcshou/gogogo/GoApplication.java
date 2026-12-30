@@ -2,11 +2,6 @@ package com.zcshou.gogogo;
 
 import android.app.Application;
 
-import com.baidu.location.LocationClient;
-import com.baidu.mapapi.CoordType;
-import com.baidu.mapapi.SDKInitializer;
-
-import com.baidu.mapapi.common.BaiduMapSDKException;
 import com.elvishew.xlog.LogConfiguration;
 import com.elvishew.xlog.LogLevel;
 import com.elvishew.xlog.XLog;
@@ -19,6 +14,9 @@ import com.elvishew.xlog.printer.file.naming.ChangelessFileNameGenerator;
 
 import java.io.File;
 
+import com.zcshou.utils.MapSdk;
+import com.zcshou.utils.UserConsent;
+
 public class GoApplication extends Application {
     public static final String APP_NAME = "GoGoGo";
     public static final String LOG_FILE_NAME = APP_NAME + ".log";
@@ -30,17 +28,10 @@ public class GoApplication extends Application {
 
         initXlog();
 
-        // 百度地图 7.5 开始，要求必须同意隐私政策，默认为false
-        SDKInitializer.setAgreePrivacy(this, true);
-        // 百度定位 7.5 开始，要求必须同意隐私政策，默认为false(官方说可以统一为以上接口，但实际测试并不行，定位还是需要单独设置)
-        LocationClient.setAgreePrivacy(true);
-
-        try {
-            // 在使用 SDK 各组间之前初始化 context 信息，传入 ApplicationContext
-            SDKInitializer.initialize(this);
-            SDKInitializer.setCoordType(CoordType.BD09LL);
-        } catch (BaiduMapSDKException e) {
-            XLog.e("ERROR init baidu sdk");
+        // 只有用户已同意隐私政策且已填写自己的 AK 时才初始化百度 SDK；
+        // 首次启动时由 WelcomeActivity 在用户同意并填写 AK 后再初始化。
+        if (UserConsent.isAccepted(this) && MapSdk.hasApiKey(this)) {
+            MapSdk.init(this);
         }
     }
 
