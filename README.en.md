@@ -14,7 +14,7 @@ Repository: <https://github.com/RotbartxCZM/GOGOGO>
 - Removed the author's hardcoded Baidu Map API key / safecode and keystore. The app now asks for your own Baidu Map Android SDK AK at first launch and in Settings; the SDK is initialized only after privacy consent and a key is available.
 - Removed the in-app update check/download, author/contact links and the dead offline registration dialog.
 - History is stored locally only (no Baidu Web reverse-geocoding call).
-- Reduced unnecessary permissions and removed okhttp/markwon dependencies.
+- Reduced unnecessary permissions; removed markwon (kept okhttp because Baidu Location SDK uses it internally).
 - Fixed coordinate input order, lifecycle null-pointer guards, and empty-intent crash in the location service; the mock location service keeps running after the UI exits.
 - Build config: `compileSdk 34`, `buildToolsVersion 35.0.0`; signing and optional default AK come from the local `local.properties` (not committed).
 
