@@ -47,3 +47,8 @@ captures/
 
 # Google Services (e.g. APIs or Firebase)
 google-services.json
+
+# 本地签名文件（不要提交）
+keystore/
+*.jks
+*.keystore
